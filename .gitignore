@@ -1,0 +1,6 @@
+.venv/
+.cache/
+__pycache__/
+~$*
+data/inbox.csv
+data/inbox-*.csv
