@@ -92,15 +92,16 @@ class Analysis(unittest.TestCase):
                 '"Coordinates":"-3.12,127.17","Magnitude":"5.2","Kedalaman":"10 km"}]}}')
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "quakes.csv"
-            self.assertEqual(accumulate(path, quakes(feed), "time_utc"), 1)
-            self.assertEqual(accumulate(path, quakes(feed), "time_utc"), 1)
-            self.assertEqual(accumulate(path, quakes(feed.replace("20:00", "21:00")), "time_utc"), 2)
+            self.assertEqual(accumulate(path, quakes(feed)[0], "time_utc"), 1)
+            self.assertEqual(accumulate(path, quakes(feed)[0], "time_utc"), 1)
+            self.assertEqual(accumulate(path, quakes(feed.replace("20:00", "21:00"))[0],
+                                        "time_utc"), 2)
             self.assertEqual(pd.read_csv(path).latitude.tolist(), [-3.12, -3.12])
 
     def test_headline_archive_keeps_rejected_titles(self):
         news = (b"<rss><channel><item><title>Musik</title><link>https://www.antaranews.com/a</link>"
                 b"<pubDate>Tue, 22 Dec 2026 20:00:00 GMT</pubDate></item></channel></rss>")
-        self.assertEqual(headlines(news).lolos_filter.tolist(), [0])
+        self.assertEqual(headlines(news)[0].lolos_filter.tolist(), [0])
 
     def test_readme_numbers_match_reports(self):
         text = " ".join(" ".join(Path(name).read_text(encoding="utf-8").split())

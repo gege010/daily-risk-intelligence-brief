@@ -1,12 +1,22 @@
 import sys
+import tempfile
 import unittest
-from zipfile import ZipFile
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from zipfile import ZipFile
 
 sys.path.insert(0, "src")
 from validate import DB, validate, pd
 from agreement import compare
-from collect import parse
+from collect import collect, headlines
+
+NEWS_FEED = b"""<rss><channel>
+<item><title>Banjir</title><link>https://www.antaranews.com/a</link>
+<pubDate>Tue, 22 Dec 2026 20:00:00 GMT</pubDate><description>isi artikel</description></item>
+<item><title>Musik</title></item></channel></rss>"""
+QUAKE_FEED = (b'{"Infogempa":{"gempa":[{"DateTime":"2026-12-22T20:00:00+00:00","Wilayah":"X",'
+              b'"Coordinates":"-3.12,127.17","Magnitude":"5.0","Kedalaman":"20 km"}]}}')
 
 
 class Workflow(unittest.TestCase):
@@ -29,11 +39,39 @@ class Workflow(unittest.TestCase):
         compare()
 
     def test_feed(self):
-        news = b"<rss><channel><item><title>Banjir</title><link>https://www.antaranews.com/a</link><pubDate>Tue, 22 Dec 2026 20:00:00 GMT</pubDate><description>secret</description></item><item><title>Musik</title></item></channel></rss>"
-        quake = '{"Infogempa":{"gempa":[{"DateTime":"2026-12-22T20:00:00Z","Wilayah":"X","Magnitude":"5","Kedalaman":"20 km"}]}}'
-        data = parse(news,quake)
-        self.assertEqual(list(data.tanggal),["2026-12-23"]*2)
-        self.assertNotIn("secret",data.to_csv())
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(self.run_collector(folder))
+            data = pd.read_csv(next(Path(folder).glob("inbox-*.csv")))
+            self.assertEqual(list(data.tanggal), ["2026-12-23"] * 2)
+            self.assertNotIn("isi artikel", data.to_csv())
+
+    def test_one_failed_source_keeps_the_other_and_logs_the_gap(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertFalse(self.run_collector(folder, broken="antaranews"))
+            data = pd.read_csv(next(Path(folder).glob("inbox-*.csv")))
+            self.assertEqual(list(data.sumber), ["BMKG"])
+            log = pd.read_csv(Path(folder) / "collection_log.csv")
+            self.assertEqual(list(log["items"]), [0, 1])
+            self.assertIn("OSError", log.error[0])
+
+    def test_no_inbox_when_both_sources_fail(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertFalse(self.run_collector(folder, broken="http"))
+            self.assertEqual(list(Path(folder).glob("inbox-*.csv")), [])
+
+    def run_collector(self, folder, broken=None):
+        def fetch(url):
+            if broken and broken in url:
+                raise OSError("no connection")
+            return NEWS_FEED if "antaranews" in url else QUAKE_FEED
+        with redirect_stdout(StringIO()):
+            return collect(fetch, Path(folder))
+
+    def test_broken_items_are_skipped_and_counted(self):
+        found, broken = headlines(NEWS_FEED)
+        self.assertEqual((len(found), broken), (1, 1))  # "Musik" has no link or date
+        with self.assertRaises(ValueError):
+            headlines(b"<html>maintenance</html>")
 
     def test_excel(self):
         with ZipFile("dashboard/risk_dashboard.xlsx") as z:
