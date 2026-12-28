@@ -19,7 +19,7 @@ def read(name):
 
 
 def quoted_numbers():
-    """Every result quoted in the README and methods note, formatted from reports/."""
+    """Every result quoted in the README and docs/analysis.md, formatted from reports/."""
     sites = read("site_exposure")
     for s in sites.head(5).itertuples():
         yield (f"| {s.rank} | {s.city} | {s.active_days_150km} | {s.quakes_150km} | "
@@ -30,13 +30,13 @@ def quoted_numbers():
     yield f"falls to rank {ranks.loc['Sofifi', 'rank_100km']} at 100 km"
     measured = sites.nlargest(4, "active_days_150km_measured_depth").city.tolist()
     assert measured[0] == "Bengkulu" and set(measured) == set(sites.city.head(4))
-    for s in sites[sites.city.isin(["Sofifi", "Wamena"])].itertuples():
-        assert s.active_days_100km < s.active_days_150km / 2
-    yield f"{(sites.active_days_150km == 0).sum()} of the {len(sites)} capitals had none"
+    yield f"each of the {len(sites)} provincial capitals"
+    assert (sites.active_days_150km == 0).sum() == 13
+    yield "Thirteen capitals had none within 150 km"
     trend = read("quake_trend").iloc[29:]
     last, median = trend.last_30_days.iloc[-1], trend.last_30_days.median()
     yield f"{last} M5+ earthquakes in the 30 days to 27 December 2026, against a median of {median:.0f}"
-    yield f"{(trend.last_30_days <= last).mean():.0%} of days"
+    yield f"On {(trend.last_30_days <= last).mean():.0%} of days"
     years = read("quake_years")
     yield f"{years.quakes.iloc[-1]} M5+ earthquakes, against {years.quakes.iloc[-2]}"
     yield f"{years.active_days.iloc[-1]} against {years.active_days.iloc[-2]}"
@@ -45,6 +45,7 @@ def quoted_numbers():
     for r in read("agreement").itertuples():
         yield f"{r.same_label} of {r.headlines}"
         yield f"{r.kappa:.2f} ({r.low:.2f} to {r.high:.2f})"
+    yield f"same impact score to only {read('agreement').same_label[1]} of 50"
     pairs = read("bmkg_vs_usgs")
     yield f"all {pairs.usgs_event_id.notna().sum()} BMKG earthquakes"
     yield f"higher in {(pairs.magnitude_gap > 0).sum()} of {len(pairs)}"
@@ -53,10 +54,13 @@ def quoted_numbers():
     yield f"M{top.bmkg_magnitude} at BMKG and M{top.usgs_magnitude} at USGS"
     near = read("bmkg_near_sites")
     yield (f"for {len(near)} of the {len(pairs)} earthquakes. Of those {len(near)}, "
-           f"{near.check_site.sum()} were within 150 km")
+           f"{near.check_site.sum()} were within 150 km and shallow enough")
+    assert near.nearest_city[near.day_wib == "2026-12-22"].tolist() == ["Bandar Lampung"]
+    yield f"M5.1, {near.nearest_km[near.day_wib == '2026-12-22'].item():.0f} km from Bandar Lampung"
     top = near.loc[near.magnitude.idxmax()]
     yield f"M{top.magnitude} on 18 December, was {top.nearest_km:.0f} km from the nearest capital"
-    yield " → ".join(str(n) for n in read("news_funnel").headlines)
+    yield "{} headlines were collected, {} matched the keywords and {} were selected".format(
+        *read("news_funnel").headlines)
     for r in read("data_quality").itertuples():
         yield f"| {r.check_name} | {r.found:,} of {r.checked:,} |"
     yield f"{json.loads(Path('data/usgs_quakes.json').read_text('utf-8'))['rows']:,} earthquakes"
@@ -116,7 +120,7 @@ class Analysis(unittest.TestCase):
 
     def test_readme_numbers_match_reports(self):
         text = " ".join(" ".join(Path(name).read_text(encoding="utf-8").split())
-                        for name in ["README.md", "docs/METHODS.md"])
+                        for name in ["README.md", "docs/analysis.md"])
         for number in quoted_numbers():
             with self.subTest(number):
                 self.assertIn(number, text)

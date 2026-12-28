@@ -1,21 +1,25 @@
-# PDCA · 22 Desember 2026
+# PDCA
 
-**Plan** — Uji apakah dua penilai menerapkan kategori dan skala dampak secara konsisten pada semua 50 judul ANTARA, termasuk yang tidak masuk register.
+## 22 Desember 2026: apakah dua penilai AI sepakat?
 
-**Do** — Penilai AI pertama menyimpan ratings_a.csv. Agen AI kedua dengan konteks terpisah hanya menerima headlines.csv dalam urutan acak dan pedoman label. Hasil independen ada di ratings_b.csv. Keduanya menggunakan judul. Ini uji antarpenilai AI, bukan pengukuran akurasi atau uji ulang oleh manusia yang sama.
+**Plan.** Uji apakah dua penilai memakai kategori dan skala dampak secara konsisten pada 50 judul ANTARA, termasuk yang tidak masuk register.
 
-**Check** — Gabungkan berdasarkan id. Kategori sama pada 42/50 (84%), dampak sama pada 38/50 (76%). Rata-rata selisih absolut skor 0,24 poin. Semua 12 perbedaan skor berjarak satu tingkat. Persentase ini tidak dikoreksi terhadap peluang kecocokan acak.
+**Do.** Penilai pertama mengisi ratings_a.csv. Penilai kedua bekerja dalam konteks terpisah, hanya menerima headlines.csv dalam urutan acak dan pedoman label, lalu mengisi ratings_b.csv.
 
-**Tambahan 28 Desember 2026** — Setelah dikoreksi terhadap kecocokan acak, kappa Cohen untuk kategori adalah 0,80 (interval 95% 0,66–0,92). Kappa berbobot linear untuk dampak adalah 0,60 (0,38–0,79). Rinciannya ada di reports/agreement.csv.
+**Check.** Kategori sama pada 42 dari 50 judul dan dampak sama pada 38 dari 50. Semua 12 perbedaan skor berjarak satu tingkat. Setelah dikoreksi terhadap kebetulan, kappa kategori 0,80 dan kappa berbobot dampak 0,60 (dihitung 28 Desember). Angka ini mengukur kesepakatan, bukan kebenaran.
 
-**Act** — Pada putaran berikutnya, tambahkan contoh pembeda skor 1 dan 2 untuk kegiatan pencegahan rutin. Minta peninjauan manusia untuk kasus ambigu sebelum eskalasi. Pertahankan kedua label asli untuk audit dan ukur kembali pada 50 judul baru.
+**Act.** Tambahkan contoh pembeda skor 1 dan 2 untuk kegiatan pencegahan rutin. Minta manusia meninjau kasus yang ambigu. Simpan kedua label asli dan ukur lagi pada 50 judul baru.
 
-# PDCA · 28 Desember 2026
+## 28 Desember 2026: apakah README dan brief sesuai dengan data?
 
-**Plan**: periksa ulang apakah README dan brief didukung oleh kode dan data.
+**Plan.** Cocokkan setiap angka dan klaim dengan kode dan data.
 
-**Do**: hitung ulang angka tahunan dengan cara terpisah, uji peringkat pada tiga radius, dan cocokkan isi brief dengan pertanyaan manajer.
+**Do.** Hitung ulang angka tahunan dengan cara lain, bandingkan peringkat pada tiga radius, dan baca brief sebagai manajer.
 
-**Check**: periode 12 bulan terakhir ternyata memuat 366 hari, sehingga tertulis 391 gempa padahal 389, dan tahun sebelumnya 177 padahal 179. Peringkat Sofifi dan Wamena bergantung pada radius. Brief memuat tiga dari empat catatan hari itu tanpa menyebut yang keempat, dan belum membandingkan gempa dengan lokasi. Kolektor tidak menyimpan apa pun bila satu sumber gagal.
+**Check.**
+- Periode 12 bulan terakhir berisi 366 hari. Tertulis 391 gempa, seharusnya 389. Tahun sebelumnya tertulis 177, seharusnya 179.
+- Peringkat Sofifi dan Wamena bergantung pada radius.
+- Brief hanya memuat tiga dari empat catatan dan belum membandingkan gempa dengan lokasi.
+- Bila satu sumber gagal, kolektor tidak menyimpan apa pun.
 
-**Act**: perbaiki kueri, tampilkan peringkat pada tiga radius, tambahkan bagian Gempa di sekitar lokasi serta catatan lain pada brief, dan pisahkan pengumpulan tiap sumber. Edisi 22 Desember dibangun ulang dari register yang sama.
+**Act.** Kueri tahunan diperbaiki, peringkat ditampilkan pada tiga radius, brief diberi bagian gempa di sekitar lokasi, dan setiap sumber dikumpulkan terpisah. Edisi 22 Desember dibangun ulang dari register yang sama.
