@@ -1,8 +1,7 @@
 .venv/
-.cache/
 __pycache__/
-~$*
-data/inbox.csv
-data/inbox-*.csv
-data/headlines_archive.csv
 build/
+~$*
+# Collected headlines belong to ANTARA and stay on the local machine
+data/inbox*.csv
+data/headlines_archive.csv

@@ -8,11 +8,14 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 
 import feedparser
+import pandas as pd
 
-from validate import DB, FIELDS, WIB, Path, datetime, pd, timezone
+from validate import DB, FIELDS, WIB
 
 NEWS = "https://www.antaranews.com/rss/terkini.xml"
 QUAKE = "https://www.bmkg.go.id/publik/gempa/m5"
@@ -92,14 +95,14 @@ def accumulate(path, new, key):
     return len(new)
 
 
-def log(entries, path=LOG):
+def log(entries, path):
     d = pd.DataFrame(entries)
     if path.exists():
         d = pd.concat([pd.read_csv(path), d])
     d.to_csv(path, index=False, lineterminator="\n")
 
 
-def collect(fetch=fetch, data=Path("data"), register=DB):
+def collect(fetch=fetch, data=Path("data")):
     """Return True when both sources were collected."""
     now = datetime.now(WIB)
     sources = [("ANTARA", NEWS, headlines, news_rows, "headlines_archive.csv", "url"),
@@ -119,7 +122,7 @@ def collect(fetch=fetch, data=Path("data"), register=DB):
         print(name, entry["error"] or f"{entry['items']} items, {entry['broken']} broken")
     log(entries, data / LOG.name)
     if rows:
-        new = inbox(rows, pd.read_csv(register))
+        new = inbox(rows, pd.read_csv(DB))
         path = data / now.strftime("inbox-%Y%m%d-%H%M%S.csv")
         new.to_csv(path, index=False, mode="x", encoding="utf-8-sig")
         print(path, len(new), "new rows to review")

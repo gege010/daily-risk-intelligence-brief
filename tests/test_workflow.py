@@ -6,11 +6,11 @@ from io import StringIO
 from pathlib import Path
 from zipfile import ZipFile
 
+import pandas as pd
 from docx import Document
 
 sys.path.insert(0, "src")
-from validate import DB, validate, pd
-from agreement import compare
+from validate import DB, validate
 from analyze import bmkg_events, nearest_site
 from build_brief import build, near_sites
 from collect import collect, headlines
@@ -38,9 +38,6 @@ class Workflow(unittest.TestCase):
         for col,v in [("tanggal","2026-02-30"),("waktu","invalid"),("lokasi"," "),("dampak",6)]:
             with self.subTest(col=col), self.assertRaises(ValueError):
                 validate(self.d.assign(**{col:v}))
-
-    def test_labels(self):
-        compare()
 
     def test_feed(self):
         with tempfile.TemporaryDirectory() as folder:

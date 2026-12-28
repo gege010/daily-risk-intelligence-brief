@@ -4,7 +4,10 @@
     python src/build_brief.py 2026-12-22   that date, using nothing dated later
 """
 import sys
+from datetime import datetime
+from pathlib import Path
 
+import pandas as pd
 from docx import Document
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
@@ -12,7 +15,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 from analyze import bmkg_events, nearest_site
-from validate import DB, WIB, Path, datetime, pd, validate
+from validate import DB, WIB, validate
 
 NAVY, TEAL = "173451", "086C67"
 RADIUS_KM, MAX_DEPTH_KM = 150, 70  # same rule as sql/site_exposure.sql

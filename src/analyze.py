@@ -15,6 +15,18 @@ from collect import PATTERN
 from validate import DB, validate
 
 
+CATEGORIES, IMPACTS = list("EGLMST"), [1, 2, 3, 4, 5]
+
+
+def ratings(rater):
+    """Labels one AI rater gave to the 50 headlines."""
+    d = pd.read_csv(f"data/ratings_{rater}.csv").set_index("id").sort_index()
+    if (list(d.index) != list(range(50)) or not d.kategori.isin(CATEGORIES).all()
+            or not d.dampak.isin(IMPACTS).all()):
+        raise ValueError(f"ratings_{rater}.csv needs one valid label for each of the 50 headlines")
+    return d
+
+
 def distance_km(lat1, lon1, lat2, lon2):
     """Great-circle distance (haversine)."""
     lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
@@ -55,13 +67,13 @@ def load(db):
     pairs = sites.merge(quakes, how="cross", suffixes=("_site", "_quake"))
     pairs["km"] = distance_km(pairs.latitude_site, pairs.longitude_site,
                               pairs.latitude_quake, pairs.longitude_quake).round(1)
-    sample = pd.read_csv("data/sample.csv")
-    sample["passed_filter"] = sample.judul.str.contains(PATTERN, case=False).astype(int)
+    titles = pd.read_csv("data/headlines.csv")
+    titles["passed_filter"] = titles.judul.str.contains(PATTERN, case=False).astype(int)
     tables = {
-        "register": register, "quakes": quakes, "sites": sites, "headlines": sample,
+        "register": register, "quakes": quakes, "sites": sites, "headlines": titles,
         "bmkg": nearest_site(bmkg_events(register), sites),
         "site_quakes": pairs.loc[pairs.km <= 200, ["city", "event_id", "km"]],
-        "ratings_a": pd.read_csv("data/first.csv"), "ratings_b": pd.read_csv("data/second.csv"),
+        "ratings_a": ratings("a").reset_index(), "ratings_b": ratings("b").reset_index(),
         "period": pd.DataFrame([json.loads(Path("data/usgs_quakes.json").read_text("utf-8"))])[
             ["first_day", "last_day"]],
     }
@@ -70,9 +82,9 @@ def load(db):
 
 
 def kappa(a, b, labels, weighted=False):
-    """Cohen's kappa: agreement beyond what the raters' own label habits would give by chance.
+    """Cohen's kappa: agreement beyond what chance would give.
 
-    With weighted=True a disagreement costs its distance in steps (linear weights).
+    With weighted=True, scores two steps apart count as twice the disagreement of one step.
     """
     a, b = pd.Series(a).map(labels.index).to_numpy(), pd.Series(b).map(labels.index).to_numpy()
     cost = np.abs(np.subtract.outer(range(len(labels)), range(len(labels))))
@@ -83,12 +95,11 @@ def kappa(a, b, labels, weighted=False):
 
 
 def agreement(reps=2000):
-    a = pd.read_csv("data/first.csv").set_index("id").sort_index()
-    b = pd.read_csv("data/second.csv").set_index("id").sort_index()
+    a, b = ratings("a"), ratings("b")
     rng = np.random.default_rng(42)
     rows = []
-    for column, labels, weighted in [("kategori", list("EGLMST"), False),
-                                     ("dampak", [1, 2, 3, 4, 5], True)]:
+    for column, labels, weighted in [("kategori", CATEGORIES, False),
+                                     ("dampak", IMPACTS, True)]:
         x, y = a[column].to_numpy(), b[column].to_numpy()
         draws = [kappa(x[i], y[i], labels, weighted)
                  for i in (rng.integers(len(x), size=len(x)) for _ in range(reps))]

@@ -1,6 +1,10 @@
+"""Build the Excel dashboard. Needs Windows with desktop Excel:  python src/dashboard.py"""
 from pathlib import Path
+
+import pandas as pd
 from win32com.client import DispatchEx
-from validate import DB, validate, pd
+
+from validate import DB, validate
 
 
 def build(d):
@@ -90,6 +94,3 @@ def build(d):
 
 if __name__ == "__main__":
     build(validate(pd.read_csv(DB)))
-
-
-

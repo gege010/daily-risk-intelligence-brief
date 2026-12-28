@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 from matplotlib.collections import PolyCollection
 
+from analyze import ratings
+
 OUT = Path("reports/figures")
 NAVY, TEAL, RED, GREY, INK = "#173451", "#086c67", "#bb4725", "#8a929b", "#22272e"
 plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK,
@@ -83,8 +85,7 @@ def trend():
 
 
 def rater_matrix():
-    a = pd.read_csv("data/first.csv").set_index("id").sort_index()
-    b = pd.read_csv("data/second.csv").set_index("id").sort_index()
+    a, b = ratings("a"), ratings("b")
     names = {"M": "Mobility", "S": "Security", "E": "Economy", "G": "Governance",
              "T": "Technology", "L": "Other"}
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), width_ratios=[1.25, 1])

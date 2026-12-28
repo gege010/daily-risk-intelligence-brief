@@ -2,8 +2,6 @@
 
     python src/fetch_history.py            up to the start of today (WIB)
     python src/fetch_history.py 2026-12-28 up to the start of that day
-
-This history is a separate source. It is never mixed into data/incidents.csv.
 """
 import io
 import json
