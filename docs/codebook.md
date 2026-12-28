@@ -15,3 +15,12 @@ Semua kolom wajib. Satu baris mewakili satu isu terpilih atau satu gempa.
 | penilaian | Interpretasi risiko oleh penilai. |
 | belum_verifikasi | Informasi yang masih perlu dikonfirmasi. |
 | tindak_lanjut | Pelaksana dan pemeriksaan yang disarankan. |
+
+## Berkas data lain
+
+| Berkas | Isi |
+|---|---|
+| bmkg_quakes.csv | Gempa M5+ dari feed BMKG yang bertambah setiap kolektor dijalankan. time_utc adalah waktu kejadian, collected_at adalah waktu pengambilan. |
+| usgs_quakes.csv, usgs_quakes.json | Riwayat gempa M4,5+ dari USGS beserta kueri dan waktu pengambilan. Terpisah dari register. |
+| sites.csv | 38 ibu kota provinsi dari Wikidata sebagai pengganti lokasi perusahaan. |
+| sample.csv, first.csv, second.csv | 50 judul audit dan label dari dua penilai AI. |

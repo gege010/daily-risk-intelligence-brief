@@ -1,0 +1,9 @@
+{
+  "source": "U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog",
+  "doi": "https://doi.org/10.5066/F7MS3QZH",
+  "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&orderby=time-asc&minmagnitude=4.5&minlatitude=-11.5&maxlatitude=6.5&minlongitude=94.5&maxlongitude=141.5&starttime=2016-12-27T17%3A00%3A00&endtime=2026-12-27T17%3A00%3A00",
+  "rows": 9888,
+  "first_day": "2016-12-28",
+  "last_day": "2026-12-27",
+  "retrieved_at": "2026-12-28T13:33:59Z"
+}

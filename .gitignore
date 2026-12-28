@@ -4,3 +4,5 @@ __pycache__/
 ~$*
 data/inbox.csv
 data/inbox-*.csv
+data/headlines_archive.csv
+build/

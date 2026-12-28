@@ -1,0 +1,10 @@
+check_name,found,checked
+Register: same source link and time twice,0,18
+Register: news still waiting for confirmation,3,3
+Register: news without a specific region,1,3
+Headlines: same link twice,0,50
+"Headlines: video pages, no article text",12,50
+BMKG: no coordinates kept (collected before 28 Dec 2026),6,21
+BMKG: no USGS event within 60 seconds,0,21
+"USGS: missing time, position, depth or magnitude",0,9888
+"USGS: depth is exactly 10 or 35 km, often a default value",3471,9888

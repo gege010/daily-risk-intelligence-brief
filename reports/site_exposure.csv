@@ -1,0 +1,39 @@
+rank,city,province,active_days_150km,quakes_150km,strongest_150km,latest_150km,active_days_100km,active_days_200km
+1,Sofifi,North Maluku,54,74,6.3,2026-08-12,8,141
+2,Bengkulu,Bengkulu,49,51,6.9,2026-06-20,27,70
+3,Jayapura,Papua,34,35,5.6,2026-03-28,18,62
+4,Wamena,Highland Papua,33,34,6.3,2026-09-02,6,59
+5,Mataram,West Nusa Tenggara,24,40,6.9,2026-12-08,23,28
+6,Palu,Central Sulawesi,23,51,7.5,2026-08-15,16,30
+7,Manado,North Sulawesi,22,27,6.1,2026-10-09,2,117
+8,Serang,Banten,20,23,6.6,2026-07-08,5,43
+8,Kupang,East Nusa Tenggara,20,22,6.2,2026-12-07,16,23
+10,Ambon,Maluku,19,27,6.5,2026-12-27,8,37
+11,Padang,West Sumatra,18,20,6.3,2026-04-04,7,39
+12,Bandar Lampung,Lampung,17,18,5.3,2026-12-22,3,32
+13,Denpasar,Bali,16,24,6.9,2025-09-25,7,31
+13,Manokwari,West Papua,16,17,5.9,2026-11-10,8,19
+15,Banda Aceh,Aceh,15,16,5.5,2026-10-04,11,22
+16,Bandung,West Java,13,13,6.1,2026-08-05,3,29
+16,Jakarta,Jakarta,13,13,5.9,2024-09-18,2,30
+18,Mamuju,West Sulawesi,9,10,6.2,2022-06-08,9,16
+18,Gorontalo,Gorontalo,9,9,5.6,2026-02-19,0,32
+20,Nabire,Central Papua,8,10,6.0,2026-04-09,6,18
+21,Yogyakarta,Yogyakarta,7,7,5.8,2026-10-27,0,14
+22,Kendari,Southeast Sulawesi,5,5,5.7,2026-03-26,3,6
+22,Sorong,Southwest Papua,5,5,5.6,2025-07-26,3,8
+24,Medan,North Sumatra,3,3,5.6,2026-07-22,1,10
+25,Surabaya,East Java,1,1,6.0,2021-04-10,0,5
+26,Banjarbaru,South Kalimantan,0,0,,,0,0
+26,Jambi,Jambi,0,0,,,0,0
+26,Makassar,South Sulawesi,0,0,,,0,0
+26,Merauke,South Papua,0,0,,,0,0
+26,Palangka Raya,Central Kalimantan,0,0,,,0,0
+26,Palembang,South Sumatra,0,0,,,0,0
+26,Pangkal Pinang,Bangka Belitung Islands,0,0,,,0,0
+26,Pekanbaru,Riau,0,0,,,0,2
+26,Pontianak,West Kalimantan,0,0,,,0,0
+26,Samarinda,East Kalimantan,0,0,,,0,0
+26,Semarang,Central Java,0,0,,,0,2
+26,Tanjung Selor,North Kalimantan,0,0,,,0,0
+26,Tanjungpinang,Riau Islands,0,0,,,0,0

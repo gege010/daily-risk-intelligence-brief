@@ -22,8 +22,9 @@ def validate(df):
         t = datetime.fromisoformat(r.waktu)
         if t.tzinfo is None or t.astimezone(WIB).strftime("%Y-%m-%d") != r.tanggal or t > datetime.now(WIB):
             raise ValueError("Tanggal salah")
-        domain = "www.antaranews.com" if r.sumber == "ANTARA" else "data.bmkg.go.id"
-        if not r.url.startswith("https://" + domain + "/"):
+        # BMKG moved its feed from data.bmkg.go.id to www.bmkg.go.id in 2026.
+        domains = ["www.antaranews.com"] if r.sumber == "ANTARA" else ["data.bmkg.go.id", "www.bmkg.go.id"]
+        if not r.url.startswith(tuple(f"https://{domain}/" for domain in domains)):
             raise ValueError("URL sumber")
     key = d.url.str.split("?",regex=False).str[0].where(d.sumber=="ANTARA",pd.to_datetime(d.waktu,utc=True).astype(str))
     if key.duplicated().any() or d.assign(judul=d.judul.str.lower()).duplicated(["tanggal","judul"]).any():
