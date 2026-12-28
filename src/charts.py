@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.collections import PolyCollection
+from matplotlib.patheffects import withStroke
 
 from analyze import ratings
 
@@ -20,44 +21,48 @@ plt.rcParams.update({"font.size": 11, "text.color": INK, "axes.labelcolor": INK,
                      "savefig.dpi": 150, "savefig.bbox": "tight"})
 
 
-def exposure_map(top=10):
+def exposure_map():
+    """Map plus the five most exposed capitals at each radius. Red: in the top five every time."""
     quakes = pd.read_csv("data/usgs_quakes.csv").query("magnitude >= 5 and depth_km <= 70")
     sites = pd.read_csv("data/sites.csv").merge(pd.read_csv("reports/site_exposure.csv"),
                                                 on=["city", "province"])
-    sites = sites.sort_values(["active_days_150km", "quakes_150km"], ascending=False)
-    leaders = sites.head(top)
-    fig = plt.figure(figsize=(12, 8.4))
-    grid = fig.add_gridspec(2, 1, height_ratios=[1.75, 1], hspace=.16)
-    ax = fig.add_subplot(grid[0])
+    ranks = sites.set_index("city")[["rank_100km", "rank", "rank_200km"]]
+    always = ranks.index[(ranks <= 5).all(axis=1)]
+    leaders = sites[sites.city.isin(ranks.index[(ranks <= 5).any(axis=1)])]
+
+    fig = plt.figure(figsize=(12, 8))
+    grid = fig.add_gridspec(2, 3, height_ratios=[2.6, 1], hspace=.2, wspace=.45)
+    ax = fig.add_subplot(grid[0, :])
     land = json.loads(Path("data/land.json").read_text("utf-8"))["polygons"]
     ax.add_collection(PolyCollection([np.array(p) for p in land], facecolor="#e6e8ea",
                                      edgecolor="white", linewidth=.4))
     ax.scatter(quakes.longitude, quakes.latitude, s=(quakes.magnitude - 4.5) ** 2 * 7,
                color=TEAL, alpha=.28, linewidth=0)
-    ax.scatter(sites.longitude, sites.latitude, s=16, color=INK, zorder=3)
-    ax.scatter(leaders.longitude, leaders.latitude, s=70, color=RED, edgecolor="white", zorder=4)
-    for rank, site in enumerate(leaders.itertuples(), 1):
-        ax.annotate(f"{rank}", (site.longitude, site.latitude), xytext=(6, 5),
-                    textcoords="offset points", color=RED, weight="bold", zorder=5)
+    ax.scatter(sites.longitude, sites.latitude, s=14, color=GREY, zorder=3)
+    for site in leaders.itertuples():
+        color = RED if site.city in always else INK
+        ax.scatter(site.longitude, site.latitude, s=60, color=color, edgecolor="white", zorder=4)
+        ax.annotate(site.city, (site.longitude, site.latitude), xytext=(0, -16),
+                    textcoords="offset points", ha="center", color=color, weight="bold", zorder=5,
+                    path_effects=[withStroke(linewidth=3, foreground="white")])
     ax.set(xlim=(94.5, 141.5), ylim=(-11.5, 6.5), xticks=[], yticks=[], aspect="equal",
-           title="Shallow M5+ earthquakes in ten years and the ten most exposed capitals")
+           title="Shallow M5+ earthquakes, 2017 to 2026")
     for side in ax.spines.values():
         side.set_visible(False)
-    bars = fig.add_subplot(grid[1])
-    names = [f"{i}  {s.city}" for i, s in enumerate(leaders.itertuples(), 1)]
-    bars.barh(names, leaders.active_days_150km, color=RED, height=.65)
-    for i, s in enumerate(leaders.itertuples()):
-        bars.text(s.active_days_150km + .4, i,
-                  f"{s.active_days_150km} days  (rank {s.rank_100km} at 100 km, {s.rank_200km} at 200 km)",
-                  va="center")
-    bars.invert_yaxis()
-    bars.set(xticks=[], xlim=(0, leaders.active_days_150km.max() * 1.42),
-             title="Days with a shallow M5+ earthquake within 150 km")
-    bars.spines["bottom"].set_visible(False)
-    bars.tick_params(axis="y", length=0)
-    meta = json.loads(Path("data/usgs_quakes.json").read_text("utf-8"))
-    fig.text(.12, .06, f"Earthquakes: USGS, {meta['first_day']} to {meta['last_day']}, 70 km deep "
-             "or less. Land: Natural Earth. Black dots are the other capitals.",
+
+    for i, km in enumerate([100, 150, 200]):
+        days = f"active_days_{km}km"
+        top = sites.nlargest(5, days)
+        bars = fig.add_subplot(grid[1, i])
+        bars.barh(top.city, top[days], height=.65,
+                  color=[RED if city in always else GREY for city in top.city])
+        for y, value in enumerate(top[days]):
+            bars.text(value + top[days].max() * .02, y, value, va="center")
+        bars.invert_yaxis()
+        bars.set(xticks=[], title=f"Days within {km} km")
+        bars.spines[["bottom", "left"]].set_visible(False)
+        bars.tick_params(axis="y", length=0)
+    fig.text(.125, .05, "Earthquakes no deeper than 70 km, from USGS. Land from Natural Earth.",
              color="#59616b", fontsize=10)
     fig.savefig(OUT / "exposure_map.png")
     plt.close(fig)
@@ -72,7 +77,7 @@ def trend():
     last = d.iloc[-1]
     for value, label, color in [(median, f"{median:.0f} median", INK),
                                 (last.last_30_days, f"{last.last_30_days} on {last.day:%d %b %Y}", RED),
-                                (high, f"{high:.0f} exceeded on\n5% of days", INK)]:
+                                (high, f"{high:.0f}, passed on\n5% of days", INK)]:
         ax.annotate(label, (1.01, value), xycoords=("axes fraction", "data"), va="center",
                     color=color, weight="bold" if color == RED else "normal")
         if color == INK:

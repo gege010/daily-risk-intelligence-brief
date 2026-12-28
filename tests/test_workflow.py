@@ -80,9 +80,9 @@ class Workflow(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             text = "\n".join(p.text for p in
                              Document(build(register, events, "2026-12-22", Path(folder))).paragraphs)
-        self.assertIn("1 dari 3 gempa", text)
+        self.assertIn("Dari 3 gempa M5 ke atas dalam 7 hari, 1 terjadi", text)
         self.assertIn("134 km dari Bandar Lampung", text)
-        self.assertIn("Catatan lain hari ini   87 km BaratDaya TANGGAMUS-LAMPUNG", text)
+        self.assertIn("Catatan lain\nBMKG mencatat gempa M5.1", text)
         week, _ = near_sites(events, "2026-12-22")
         self.assertLessEqual(week.day_wib.max(), "2026-12-22")
         with self.assertRaises(ValueError):
