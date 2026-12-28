@@ -31,7 +31,7 @@ An active day has at least one M5+ earthquake no deeper than 70 km within 150 km
 
 ![M5+ earthquakes in the previous 30 days, 2017 to 2026](reports/figures/quake_trend.png)
 
-The latest 12 months had 391 M5+ earthquakes, against 177 in the 12 months before. Three months, April, June and August 2026, hold 195 of them. Active days rose less, 185 against 131, which points to a few large sequences more than a general rise. [By year](reports/quake_years.csv)
+The latest 12 months had 389 M5+ earthquakes, against 179 in the 12 months before. Three months, April, June and August 2026, hold 195 of them. Active days rose less, 184 against 132, which points to a few large sequences more than a general rise. [By year](reports/quake_years.csv)
 
 ### Two agencies, two magnitudes
 

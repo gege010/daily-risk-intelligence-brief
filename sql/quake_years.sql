@@ -1,6 +1,10 @@
 -- M5+ earthquakes in each 12-month period ending on the last day of data.
+-- Calendar dates are compared directly: dividing by 365.25 days would put one extra day
+-- in the latest year.
 WITH aged AS (
-    SELECT q.*, CAST((julianday(p.last_day) - julianday(q.day_wib)) / 365.25 AS INT) AS years_back
+    SELECT q.*,
+           strftime('%Y', p.last_day) - strftime('%Y', q.day_wib)
+           - (strftime('%m-%d', q.day_wib) > strftime('%m-%d', p.last_day)) AS years_back
     FROM quakes AS q CROSS JOIN period AS p
     WHERE q.magnitude >= 5
 )

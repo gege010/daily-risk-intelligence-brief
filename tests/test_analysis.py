@@ -76,6 +76,13 @@ class Analysis(unittest.TestCase):
                 with self.subTest(path.name):
                     assert_frame_equal(pd.read_csv(path), read(path.stem))
 
+    def test_twelve_month_periods_have_no_extra_day(self):
+        quakes = pd.read_csv("data/usgs_quakes.csv").query("magnitude >= 5")
+        day = (pd.to_datetime(quakes.time_utc) + pd.Timedelta(hours=7)).dt.strftime("%Y-%m-%d")
+        for r in read("quake_years").itertuples():
+            start = f"{int(r.year_ending[:4]) - 1}{r.year_ending[4:]}"
+            self.assertEqual(r.quakes, ((day > start) & (day <= r.year_ending)).sum())
+
     def test_history_stays_out_of_the_register(self):
         self.assertEqual(set(pd.read_csv("data/incidents.csv").sumber), {"ANTARA", "BMKG"})
         self.assertFalse(pd.read_csv("data/usgs_quakes.csv").event_id.duplicated().any())
