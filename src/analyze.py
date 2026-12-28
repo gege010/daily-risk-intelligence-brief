@@ -32,7 +32,18 @@ def bmkg_events(register):
     feed = pd.read_csv("data/bmkg_quakes.csv")
     both = pd.concat([feed, parts]).drop_duplicates("time_utc").sort_values("time_utc")
     columns = ["time_utc", "latitude", "longitude", "depth_km", "magnitude", "area"]
-    return both[columns].astype({"depth_km": float, "magnitude": float})
+    return both[columns].astype({"depth_km": float, "magnitude": float}).reset_index(drop=True)
+
+
+def nearest_site(events, sites):
+    """Add the closest site, its distance and the WIB date to each earthquake."""
+    located = events[events.latitude.notna()]
+    km = distance_km(located.latitude.to_numpy()[:, None], located.longitude.to_numpy()[:, None],
+                     sites.latitude.to_numpy(), sites.longitude.to_numpy())
+    day = pd.to_datetime(events.time_utc) + pd.Timedelta(hours=7)
+    nearest = pd.DataFrame({"nearest_city": sites.city.to_numpy()[km.argmin(axis=1)],
+                            "nearest_km": km.min(axis=1).round(1)}, index=located.index)
+    return events.assign(day_wib=day.dt.strftime("%Y-%m-%d")).join(nearest)
 
 
 def load(db):
@@ -48,7 +59,7 @@ def load(db):
     sample["passed_filter"] = sample.judul.str.contains(PATTERN, case=False).astype(int)
     tables = {
         "register": register, "quakes": quakes, "sites": sites, "headlines": sample,
-        "bmkg": bmkg_events(register),
+        "bmkg": nearest_site(bmkg_events(register), sites),
         "site_quakes": pairs.loc[pairs.km <= 200, ["city", "event_id", "km"]],
         "ratings_a": pd.read_csv("data/first.csv"), "ratings_b": pd.read_csv("data/second.csv"),
         "period": pd.DataFrame([json.loads(Path("data/usgs_quakes.json").read_text("utf-8"))])[

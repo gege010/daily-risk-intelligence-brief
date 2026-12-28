@@ -22,4 +22,5 @@ jobs:
       - run: python src/validate.py
       - run: python src/analyze.py
       - run: python src/charts.py
+      - run: python src/build_brief.py 2026-12-22
       - run: python -m unittest discover -s tests -v

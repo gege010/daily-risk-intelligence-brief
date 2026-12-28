@@ -46,9 +46,10 @@ def exposure_map(top=10):
     bars.barh(names, leaders.active_days_150km, color=RED, height=.65)
     for i, s in enumerate(leaders.itertuples()):
         bars.text(s.active_days_150km + .4, i,
-                  f"{s.active_days_150km} days, strongest M{s.strongest_150km}", va="center")
+                  f"{s.active_days_150km} days  (rank {s.rank_100km} at 100 km, {s.rank_200km} at 200 km)",
+                  va="center")
     bars.invert_yaxis()
-    bars.set(xticks=[], xlim=(0, leaders.active_days_150km.max() * 1.3),
+    bars.set(xticks=[], xlim=(0, leaders.active_days_150km.max() * 1.42),
              title="Days with a shallow M5+ earthquake within 150 km")
     bars.spines["bottom"].set_visible(False)
     bars.tick_params(axis="y", length=0)

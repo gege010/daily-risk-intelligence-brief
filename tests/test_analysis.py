@@ -24,8 +24,14 @@ def quoted_numbers():
     for s in sites.head(5).itertuples():
         yield (f"| {s.rank} | {s.city} | {s.active_days_150km} | {s.quakes_150km} | "
                f"M{s.strongest_150km} | {s.latest_150km} |")
-    for city, column in [("Sofifi", "active_days_200km"), ("Bengkulu", "active_days_100km")]:
-        assert sites.loc[sites[column].idxmax(), "city"] == city
+    ranks = sites.set_index("city")[["rank", "rank_100km", "rank_200km"]]
+    assert set(ranks[(ranks <= 5).all(axis=1)].index) == {"Bengkulu", "Jayapura"}
+    assert ranks.loc["Bengkulu", "rank_100km"] == ranks.loc["Sofifi", "rank_200km"] == 1
+    yield f"falls to rank {ranks.loc['Sofifi', 'rank_100km']} at 100 km"
+    measured = sites.nlargest(4, "active_days_150km_measured_depth").city.tolist()
+    assert measured[0] == "Bengkulu" and set(measured) == set(sites.city.head(4))
+    for s in sites[sites.city.isin(["Sofifi", "Wamena"])].itertuples():
+        assert s.active_days_100km < s.active_days_150km / 2
     yield f"{(sites.active_days_150km == 0).sum()} of the {len(sites)} capitals had none"
     trend = read("quake_trend").iloc[29:]
     last, median = trend.last_30_days.iloc[-1], trend.last_30_days.median()
@@ -45,6 +51,11 @@ def quoted_numbers():
     yield f"a median of {pairs.magnitude_gap.median():.1f}"
     top = pairs.loc[pairs.magnitude_gap.idxmax()]
     yield f"M{top.bmkg_magnitude} at BMKG and M{top.usgs_magnitude} at USGS"
+    near = read("bmkg_near_sites")
+    yield (f"for {len(near)} of the {len(pairs)} earthquakes. Of those {len(near)}, "
+           f"{near.check_site.sum()} were within 150 km")
+    top = near.loc[near.magnitude.idxmax()]
+    yield f"M{top.magnitude} on 18 December, was {top.nearest_km:.0f} km from the nearest capital"
     yield " → ".join(str(n) for n in read("news_funnel").headlines)
     for r in read("data_quality").itertuples():
         yield f"| {r.check_name} | {r.found:,} of {r.checked:,} |"
